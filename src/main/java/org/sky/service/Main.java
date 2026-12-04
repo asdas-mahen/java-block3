@@ -29,7 +29,7 @@ public final class Main {
     List<GamingSeat> vipClients = arena.findVipClients(minimum);
     System.out.printf("%nVIP-клиенты с чеком дороже %s руб.: %d%n", minimum, vipClients.size());
     for (GamingSeat client : vipClients) {
-      System.out.printf("  %s — %s руб.%n", client.getOwnerName(), client.calculateBillingPrice());
+      System.out.printf("  %s - %s руб.%n", client.getOwnerName(), client.calculateBillingPrice());
     }
   }
 }
