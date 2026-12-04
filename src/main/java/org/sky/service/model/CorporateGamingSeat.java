@@ -1,6 +1,9 @@
 package org.sky.service.model;
 
 import java.math.BigDecimal;
+import java.util.List;
+import lombok.Builder;
+import lombok.Singular;
 import org.sky.service.exception.InvalidSubscriptionException;
 import org.sky.service.exception.PromoCodeExpiredException;
 
@@ -15,6 +18,13 @@ public final class CorporateGamingSeat extends GamingSeat {
       throw new InvalidSubscriptionException("Для корпоративной брони требуется хотя бы одно место.");
     }
     this.seatCount = seatCount;
+  }
+
+  @Builder
+  private CorporateGamingSeat(String ownerName, double basePrice, String zone, int seatCount,
+                              double balance, @Singular("promo") List<PromoCode> promos) {
+    this(ownerName, basePrice, zone, seatCount, balance);
+    promos.forEach(this::addPromo);
   }
 
   @Override

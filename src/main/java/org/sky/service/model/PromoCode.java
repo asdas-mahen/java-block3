@@ -3,9 +3,11 @@ package org.sky.service.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.regex.Pattern;
+import lombok.ToString;
 import org.sky.service.exception.InvalidPromoCodeException;
 import org.sky.service.exception.PromoCodeExpiredException;
 
+@ToString
 public final class PromoCode {
   private static final Pattern CODE = Pattern.compile("[\\p{L}\\p{N}]+(?:[-_][\\p{L}\\p{N}]+)*");
   private final String code;

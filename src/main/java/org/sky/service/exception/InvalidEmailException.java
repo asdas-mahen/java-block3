@@ -1,7 +1,6 @@
 package org.sky.service.exception;
 
-public final class InvalidEmailException extends RuntimeException {
-  public InvalidEmailException(String message) {
-    super(message);
-  }
-}
+import lombok.experimental.StandardException;
+
+@StandardException
+public final class InvalidEmailException extends RuntimeException {}

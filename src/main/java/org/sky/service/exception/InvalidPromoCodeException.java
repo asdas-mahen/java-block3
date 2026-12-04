@@ -1,7 +1,6 @@
 package org.sky.service.exception;
 
-public final class InvalidPromoCodeException extends RuntimeException {
-  public InvalidPromoCodeException(String message) {
-    super(message);
-  }
-}
+import lombok.experimental.StandardException;
+
+@StandardException
+public final class InvalidPromoCodeException extends RuntimeException {}

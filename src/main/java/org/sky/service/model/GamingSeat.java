@@ -5,16 +5,25 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
 import org.sky.service.exception.InsufficientFundsException;
 import org.sky.service.exception.InvalidSubscriptionException;
 import org.sky.service.exception.PromoCodeExpiredException;
 
 /** Бронь компьютерного клуба с тарифом за место и балансом для оплаты. */
 public abstract class GamingSeat {
+  public static final String STANDARD_ZONE = "Standard Zone";
+  public static final String VIP_ZONE = "VIP Zone";
+  public static final String BOOTCAMP_ZONE = "BootCamp";
+
+  @Getter
   private final String ownerName;
   private final BigDecimal basePrice;
+  @Getter
+  private final String zone;
   private final BigDecimal zoneMultiplier;
   private final List<PromoCode> appliedPromos = new ArrayList<>();
+  @Getter
   private BigDecimal balance;
 
   protected GamingSeat(String ownerName, double basePrice, String zone, double balance) {
@@ -32,21 +41,14 @@ public abstract class GamingSeat {
     if (this.basePrice.signum() == 0) {
       throw new InvalidSubscriptionException("Базовая цена должна составлять хотя бы одну копейку.");
     }
-    this.zoneMultiplier = switch (zone == null ? "" : zone.strip()) {
-      case "Standard Zone" -> BigDecimal.ONE;
-      case "VIP Zone" -> new BigDecimal("1.4");
-      case "BootCamp" -> BigDecimal.valueOf(2);
+    this.zone = zone == null ? "" : zone.strip();
+    this.zoneMultiplier = switch (this.zone) {
+      case STANDARD_ZONE -> BigDecimal.ONE;
+      case VIP_ZONE -> new BigDecimal("1.4");
+      case BOOTCAMP_ZONE -> BigDecimal.valueOf(2);
       default -> throw new InvalidSubscriptionException("Неизвестная игровая зона: " + zone);
     };
     this.balance = BigDecimal.valueOf(balance).setScale(2, RoundingMode.HALF_UP);
-  }
-
-  public String getOwnerName() {
-    return ownerName;
-  }
-
-  public BigDecimal getBalance() {
-    return balance;
   }
 
   public void debit(BigDecimal amount) throws InsufficientFundsException {

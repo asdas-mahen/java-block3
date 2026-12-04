@@ -2,8 +2,10 @@ package org.sky.service.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import lombok.Getter;
 
 /** VR-очки с ценой аренды за минуту. */
+@Getter
 public final class VRGlasses {
   private final String name;
   private final BigDecimal pricePerMinute;
@@ -17,13 +19,5 @@ public final class VRGlasses {
     }
     this.name = name.strip();
     this.pricePerMinute = BigDecimal.valueOf(pricePerMinute).setScale(2, RoundingMode.HALF_UP);
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public BigDecimal getPricePerMinute() {
-    return pricePerMinute;
   }
 }

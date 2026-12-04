@@ -2,8 +2,10 @@ package org.sky.service.billing;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.SneakyThrows;
 import org.sky.service.exception.DuplicateSubscriptionException;
 import org.sky.service.exception.InsufficientFundsException;
 import org.sky.service.exception.PromoCodeExpiredException;
@@ -30,6 +32,46 @@ public final class CyberArena {
       throw new DuplicateSubscriptionException("Бронь на адрес " + email + " уже зарегистрирована.");
     }
     database.put(key, seat);
+  }
+
+  public int getRegisteredCount() {
+    return database.size();
+  }
+
+  public long countByZone(String zone) {
+    return database.values().stream()
+        .filter(seat -> seat.getZone().equals(zone))
+        .count();
+  }
+
+  public List<GamingSeat> findVipClients(BigDecimal minimum) throws PromoCodeExpiredException {
+    Objects.requireNonNull(minimum, "Укажите минимальную сумму чека.");
+    return database.values().stream()
+        .filter(seat -> GamingSeat.VIP_ZONE.equals(seat.getZone()))
+        .filter(seat -> priceForAnalytics(seat).compareTo(minimum) > 0)
+        .toList();
+  }
+
+  /** Стоимость всех зарегистрированных броней с учётом скидок на момент расчёта. */
+  public BigDecimal calculateTotalRevenue() throws PromoCodeExpiredException {
+    double cents = database.values().stream()
+        .map(CyberArena::priceForAnalytics)
+        .mapToDouble(price -> price.movePointRight(2).doubleValue())
+        .sum();
+    // Суммы неотрицательны. Ниже 2^53 double точно представляет каждую целую копейку.
+    if (cents < (1L << 53)) {
+      return BigDecimal.valueOf((long) cents, 2);
+    }
+    return database.values().stream()
+        .map(CyberArena::priceForAnalytics)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  // Лямбда Stream не объявляет checked-исключения. Публичные методы выше объявляют
+  // PromoCodeExpiredException, и вызывающий код получает исходное исключение.
+  @SneakyThrows(PromoCodeExpiredException.class)
+  private static BigDecimal priceForAnalytics(GamingSeat seat) {
+    return seat.calculateBillingPrice();
   }
 
   public void processPaymentByEmail(String email)
